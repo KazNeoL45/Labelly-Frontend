@@ -1,0 +1,132 @@
+@if (step() === 'capture') {
+  <section class="card">
+    <div class="page-head">
+      <span class="material-symbols-rounded" aria-hidden="true">document_scanner</span>
+      <h1>Scan a label</h1>
+    </div>
+    <p class="muted">
+      Fill the frame with the address block, hold steady, and avoid glare on the bag.
+    </p>
+
+    @if (busy()) {
+      <div class="busy" role="status">
+        <span class="scan-pulse">
+          <span class="material-symbols-rounded" aria-hidden="true">qr_code_scanner</span>
+        </span>
+        <span>Reading label…</span>
+      </div>
+    } @else {
+      <label class="btn primary big">
+        <span class="material-symbols-rounded" aria-hidden="true">photo_camera</span>
+        <span>Take photo</span>
+        <input type="file" accept="image/*" capture="environment" hidden (change)="onFile($event)" />
+      </label>
+      <label class="btn">
+        <span class="material-symbols-rounded" aria-hidden="true">photo_library</span>
+        <span>Choose from gallery</span>
+        <input type="file" accept="image/*" hidden (change)="onFile($event)" />
+      </label>
+    }
+
+    @if (error()) {
+      <p class="alert error" role="alert">
+        <span class="material-symbols-rounded" aria-hidden="true">error</span>
+        <span>{{ error() }}</span>
+      </p>
+    }
+    @if (result(); as banner) {
+      <p class="alert" [class.ok]="banner.ok" [class.error]="!banner.ok" role="status">
+        <span class="material-symbols-rounded" aria-hidden="true">
+          {{ banner.ok ? 'check_circle' : 'error' }}
+        </span>
+        <span>{{ banner.text }}</span>
+      </p>
+    }
+  </section>
+} @else {
+  <section class="card">
+    <div class="page-head">
+      <span class="material-symbols-rounded" aria-hidden="true">draw</span>
+      <h1>Confirm and sign</h1>
+    </div>
+
+    @if (notice(); as banner) {
+      <p class="alert" [class.ok]="banner.ok" [class.error]="!banner.ok" role="status">
+        <span class="material-symbols-rounded" aria-hidden="true">
+          {{ banner.ok ? 'sms' : 'warning' }}
+        </span>
+        <span>{{ banner.text }}</span>
+      </p>
+    }
+    @if (!nameFound()) {
+      <p class="alert warn">
+        <span class="material-symbols-rounded" aria-hidden="true">edit_note</span>
+        <span>The name could not be read. Type it below, or retake the photo closer.</span>
+      </p>
+    } @else if (lowQuality()) {
+      <p class="alert warn">
+        <span class="material-symbols-rounded" aria-hidden="true">visibility</span>
+        <span>The text looked small or unclear. Check the name carefully, or retake closer.</span>
+      </p>
+    }
+
+    <label class="field" for="name">Recipient name</label>
+    <input
+      id="name"
+      type="text"
+      autocomplete="off"
+      autocapitalize="words"
+      maxlength="120"
+      placeholder="Full name"
+      [value]="name()"
+      (input)="onName($event)"
+    />
+
+    <label class="field" for="phone">Phone number for SMS</label>
+    <input
+      id="phone"
+      type="tel"
+      inputmode="tel"
+      autocomplete="off"
+      maxlength="20"
+      placeholder="10 digits"
+      [value]="phone()"
+      (input)="onPhone($event)"
+    />
+    @if (phoneHint(); as hint) {
+      <p class="hint" [class.ok]="hint.kind === 'ok'" [class.warn]="hint.kind === 'warn'">
+        <span class="material-symbols-rounded" aria-hidden="true">
+          {{ hint.kind === 'ok' ? 'check_circle' : 'info' }}
+        </span>
+        <span>{{ hint.text }}</span>
+      </p>
+    }
+
+    <span class="field-label">Signature</span>
+    <app-signature-pad />
+
+    @if (formError()) {
+      <p class="alert error" role="alert">
+        <span class="material-symbols-rounded" aria-hidden="true">error</span>
+        <span>{{ formError() }}</span>
+      </p>
+    }
+
+    <div class="row">
+      <button type="button" class="btn" (click)="retake()">
+        <span class="material-symbols-rounded" aria-hidden="true">arrow_back</span>
+        <span>Retake</span>
+      </button>
+      <button type="button" class="btn" (click)="clearSignature()">
+        <span class="material-symbols-rounded" aria-hidden="true">ink_eraser</span>
+        <span>Clear</span>
+      </button>
+    </div>
+    <button type="button" class="btn primary big" [disabled]="saving()" (click)="save()">
+      <span class="material-symbols-rounded" aria-hidden="true">
+        {{ saving() ? 'hourglass_top' : 'check' }}
+      </span>
+      <span>{{ saving() ? 'Saving…' : 'Save' }}</span>
+    </button>
+  </section>
+}

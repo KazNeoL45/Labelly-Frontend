@@ -1,0 +1,43 @@
+@if (auth.session(); as session) {
+  <header class="topbar">
+    <a class="brand" routerLink="/scan">
+      <span class="material-symbols-rounded brand-icon" aria-hidden="true">qr_code_scanner</span>
+      <span>labelly</span>
+    </a>
+    <span class="who">
+      <span class="material-symbols-rounded" aria-hidden="true">person</span>
+      <span>{{ session.username }}</span>
+    </span>
+    <button type="button" class="signout" (click)="logout()" aria-label="Sign out">
+      <span class="material-symbols-rounded" aria-hidden="true">logout</span>
+      <span>Sign out</span>
+    </button>
+  </header>
+}
+
+<main class="page" [class.with-nav]="auth.isLoggedIn()">
+  <router-outlet />
+</main>
+
+@if (auth.isLoggedIn()) {
+  <nav class="tabbar" aria-label="Main">
+    <a routerLink="/scan" routerLinkActive="active">
+      <span class="material-symbols-rounded" aria-hidden="true">document_scanner</span>
+      <span>Scan</span>
+    </a>
+    <a routerLink="/history" routerLinkActive="active">
+      <span class="material-symbols-rounded" aria-hidden="true">history</span>
+      <span>History</span>
+    </a>
+    <a routerLink="/directory" routerLinkActive="active">
+      <span class="material-symbols-rounded" aria-hidden="true">contacts</span>
+      <span>Directory</span>
+    </a>
+    @if (auth.isAdmin()) {
+      <a routerLink="/users" routerLinkActive="active">
+        <span class="material-symbols-rounded" aria-hidden="true">group</span>
+        <span>Users</span>
+      </a>
+    }
+  </nav>
+}
